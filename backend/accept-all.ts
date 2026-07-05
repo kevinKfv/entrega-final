@@ -18,6 +18,10 @@ async function main() {
     console.log(`✅ Cuenta de ${c.email} activada y admitida en el sistema.`);
   }
 
+  const args = process.argv.slice(2);
+  const argPrecioBase = args.length > 0 ? parseFloat(args[0]) : 50000;
+  const argComision = args.length > 1 ? parseFloat(args[1]) : 0.10; // 10% por defecto (0.10 en vez de 5000 si se asume porcentaje)
+
   // 2. Aceptar todas las solicitudes de venta
   // Le asignamos un precio base y comisión aleatorios como si un tasador lo hubiera hecho.
   const ventas = await prisma.extra_solicitudesVenta.findMany({ 
@@ -26,9 +30,9 @@ async function main() {
   for (const v of ventas) {
     await prisma.extra_solicitudesVenta.update({
       where: { identificador: v.identificador },
-      data: { estado: 'aprobado', precioBase: 50000, comision: 5000 }
+      data: { estado: 'aprobado', precioBase: argPrecioBase, comision: argComision }
     });
-    console.log(`✅ Solicitud de venta ID ${v.identificador} aceptada (Precio Base fijado en $50.000).`);
+    console.log(`✅ Solicitud de venta ID ${v.identificador} aceptada (Precio Base: $${argPrecioBase} | Comisión: ${argComision * 100}%).`);
   }
 
   // 3. Verificar todos los métodos de pago (ej: tarjetas, transferencias, cheques)

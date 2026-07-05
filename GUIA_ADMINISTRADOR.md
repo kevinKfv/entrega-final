@@ -18,13 +18,34 @@ npx ts-node check-pendings.ts
 
 ---
 
-## ✅ 2. Aprobar Todo (Usuarios y Artículos)
-Si viste que hay usuarios pendientes o artículos que alguien subió desde la app y quieres aprobarlos todos de golpe, usa este comando.
-* **Usuarios:** Pasarán de estado `pendiente` a `activo`.
-* **Artículos:** Pasarán de estado `pendiente` a `aprobado` (el script les asignará un precio base y comisión aleatorios y notificará al vendedor).
+## ✅ 2. Aprobar Todo y Fijar Precio/Comisión
+Si viste que hay usuarios o artículos pendientes y quieres aprobarlos todos de golpe, usa este comando. 
 
+Por defecto, si solo corres `npx ts-node accept-all.ts`, pondrá todos los artículos a **$50.000 con 10% de comisión**. Pero puedes pasarle el precio y la comisión (en decimal) que quieras para todas las solicitudes.
+
+**Ejemplos:**
 ```bash
+# Aprobar todo por defecto ($50.000 y 10%)
 npx ts-node accept-all.ts
+
+# Aprobar todo con precio base de $120.000 y 15% de comisión (0.15)
+npx ts-node accept-all.ts 120000 0.15
+```
+
+---
+
+## 🎯 2.5. Tasar y Aprobar un Artículo Específico
+Si en lugar de aprobar TODOS de golpe, quieres revisar un artículo en específico (por su ID) y ponerle su propio precio y comisión de forma manual (ideal para simular que eres el tasador experto), usa el comando `paso2-tasar.ts`:
+
+**Uso:** `npx ts-node paso2-tasar.ts <ID_PRODUCTO> <PRECIO> <COMISIÓN_DECIMAL>`
+
+**Ejemplos:**
+```bash
+# Aprobar el artículo ID 3, con precio de $85.000 y 12% de comisión (0.12)
+npx ts-node paso2-tasar.ts 3 85000 0.12
+
+# Aprobar el artículo ID 5, con precio de $2.000.000 y 5% de comisión (0.05)
+npx ts-node paso2-tasar.ts 5 2000000 0.05
 ```
 
 ---
