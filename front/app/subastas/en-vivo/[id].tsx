@@ -135,7 +135,7 @@ export default function LiveAuction() {
       [{ user: bid.user?.firstName ? `${bid.user.firstName}***` : 'Desconocido', amount: bid.amount, id: bid.id || Date.now().toString() }, ...prev].slice(0, 5)
     );
     setEsperandoOtroPujador(false);
-    setEndTime(new Date(Date.now() + 60 * 1000));
+    // setEndTime(new Date(Date.now() + 60 * 1000)); // REMOVIDO: Ya no agrega 1 minuto extra
   });
 
   useEffect(() => {
@@ -144,6 +144,9 @@ export default function LiveAuction() {
         const res = await fetch(`${API_URL}/api/subastas/${id}`);
         if (res.ok) {
           const data = await res.json();
+          if (data.endDate) {
+            setEndTime(new Date(data.endDate));
+          }
           if (data.catalogItems && data.catalogItems.length > 0) {
             setCatalogItems(data.catalogItems);
             loadItem(0, data.catalogItems);
