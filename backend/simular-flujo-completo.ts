@@ -4,14 +4,9 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('--- Simulando Flujo Completo de Negocio ---');
 
-  // 1. Obtener al usuario demo
-  const user = await prisma.extra_credencialesCliente.findFirst({ where: { email: 'demo@hammer.com' } });
-  if (!user) throw new Error('Usuario demo no encontrado. Corre el seed original primero.');
-  const userId = user.cliente;
-
-  // 2. Obtener el producto que estaba pendiente (el que aceptamos antes)
-  const solicitud = await prisma.extra_solicitudesVenta.findFirst({
-    where: { cliente: userId, estado: { in: ['aceptado', 'aprobado'] } },
+  // 1. Obtener una solicitud que esté en estado "aceptado" o "aprobado"
+  const solicitud: any = await prisma.extra_solicitudesVenta.findFirst({
+    where: { estado: { in: ['aceptado', 'aprobado'] } },
     include: { productos: true }
   });
 
@@ -20,6 +15,7 @@ async function main() {
     return;
   }
 
+  const userId = solicitud.cliente;
   const productoId = solicitud.producto;
   const titulo = solicitud.productos?.descripcionCatalogo || 'Artículo Genérico';
   const precioBase = Number(solicitud.precioBase) || 50000;
