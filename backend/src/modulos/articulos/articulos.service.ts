@@ -24,7 +24,7 @@ export class ArticlesService {
     if (!duenio) {
       // Si no es dueño, lo creamos asignándole un revisor por defecto (ej: empleado 1)
       const empleado = await prisma.empleados.findFirst({
-        where: { cargo: { contains: 'Revisor' } }
+        where: { cargo: { contains: 'Revisor', mode: 'insensitive' } }
       });
 
       if (!empleado) throw new Error('No hay revisores disponibles en el sistema');
@@ -41,7 +41,7 @@ export class ArticlesService {
     }
 
     const revisor = await prisma.empleados.findFirst({
-      where: { cargo: { contains: 'Revisor' } }
+      where: { cargo: { contains: 'Revisor', mode: 'insensitive' } }
     });
 
     if (!revisor) throw new Error('No hay revisores disponibles en el sistema');
