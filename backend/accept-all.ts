@@ -1,21 +1,47 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
+import { sendTemporaryPasswordEmail } from './src/utilidades/correo';
+
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('--- Aprobando Tareas Pendientes Automáticamente ---');
 
   // 1. Activar todas las cuentas pendientes
-  const cuentas = await prisma.extra_credencialesCliente.findMany({ where: { estadoCredencial: 'pendiente' } });
+  const cuentas = await prisma.extra_credencialesCliente.findMany({ 
+    where: { estadoCredencial: 'pendiente' },
+    include: { clientes: { include: { personas: true } } }
+  });
+  
   for (const c of cuentas) {
+    // 1. Generar clave temporal
+    const tempCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const passwordHash = await bcrypt.hash(tempCode, 10);
+
+    // 2. Actualizar credenciales
     await prisma.extra_credencialesCliente.update({
       where: { cliente: c.cliente },
-      data: { estadoCredencial: 'activo', debeCambiarClave: 'no', mailEnviado: true }
+      data: { passwordHash, estadoCredencial: 'validado', debeCambiarClave: 'si', mailEnviado: true }
     });
+
+    // 3. Admitir en el sistema
     await prisma.clientes.update({
       where: { identificador: c.cliente },
       data: { admitido: 'si', categoria: 'comun' }
     });
-    console.log(`✅ Cuenta de ${c.email} activada y admitida en el sistema.`);
+
+    // 4. Enviar email (y mostrar clave en consola por si falla)
+    console.log(`\n=================================================`);
+    console.log(`🔑 ATENCIÓN: Se generó la clave [${tempCode}] para ${c.email}`);
+    console.log(`=================================================\n`);
+    
+    const nombre = c.clientes.personas?.nombre ?? 'Usuario';
+    try {
+      await sendTemporaryPasswordEmail(c.email, tempCode, nombre);
+      console.log(`✅ Email de bienvenida enviado a ${c.email}.`);
+    } catch (error) {
+      console.error(`⚠️ Error al enviar email a ${c.email}. Por favor verifica las credenciales de correo o asegúrate de tener una contraseña de aplicación de Gmail. Detalle:`, (error as any).message);
+    }
   }
 
   const args = process.argv.slice(2);

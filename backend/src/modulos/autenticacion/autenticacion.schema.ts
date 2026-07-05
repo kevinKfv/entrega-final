@@ -1,4 +1,8 @@
 import { z } from 'zod';
+
+export const olvideContrasenaSchema = z.object({
+  email: z.string().email('Debe ser un correo electrónico válido'),
+});
 import validator from 'validator';
 
 const strictEmail = z

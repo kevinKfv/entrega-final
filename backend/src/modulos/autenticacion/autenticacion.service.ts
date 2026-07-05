@@ -246,6 +246,45 @@ export class AuthService {
     return { message: 'Registro completado y contraseña actualizada exitosamente.' };
   }
 
+  async forgotPassword(email: string) {
+    const creds = await prisma.extra_credencialesCliente.findUnique({
+      where: { email },
+      include: { clientes: { include: { personas: true } } },
+    });
+
+    if (!creds) {
+      throw new Error('Si el correo existe en nuestra base de datos, recibirás un enlace para restablecer tu contraseña.'); // Mensaje genérico por seguridad
+    }
+    
+    if (creds.estadoCredencial !== 'activo' && creds.estadoCredencial !== 'validado') {
+      throw new Error('Esta cuenta no está activa y no puede restablecer su contraseña.');
+    }
+
+    const tempCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const passwordHash = await bcrypt.hash(tempCode, 10);
+
+    await prisma.extra_credencialesCliente.update({
+      where: { cliente: creds.cliente },
+      data: {
+        passwordHash,
+        debeCambiarClave: 'si',
+      },
+    });
+
+    console.log(`\n=================================================`);
+    console.log(`🔑 ATENCIÓN: Se generó nueva clave [${tempCode}] para recuperar ${email}`);
+    console.log(`=================================================\n`);
+
+    const nombre = creds.clientes.personas?.nombre ?? 'Usuario';
+    try {
+      await sendTemporaryPasswordEmail(email, tempCode, nombre);
+    } catch (e) {
+      console.error(`⚠️ Error al enviar email de recuperación a ${email}. Detalle:`, (e as any).message);
+    }
+
+    return { message: 'Si el correo existe en nuestra base de datos, recibirás instrucciones para restablecer tu contraseña.' };
+  }
+
   private generateToken(cliente: any, email: string) {
     return jwt.sign(
       {
