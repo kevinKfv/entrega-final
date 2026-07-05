@@ -1,5 +1,22 @@
 import { prisma } from '../../configuracion/baseDatos';
 
+const CATEGORIAS_POR_METODOS = ['comun', 'especial', 'plata', 'oro', 'platino'];
+
+async function actualizarCategoriaPorMetodosDePago(clienteId: number) {
+  const cantidad = await prisma.extra_metodosPago.count({
+    where: { cliente: clienteId }
+  });
+  
+  // 0 -> comun, 1 -> especial, 2 -> plata, 3 -> oro, 4+ -> platino
+  const indice = Math.min(cantidad, CATEGORIAS_POR_METODOS.length - 1);
+  const nuevaCategoria = CATEGORIAS_POR_METODOS[indice];
+
+  await prisma.clientes.update({
+    where: { identificador: clienteId },
+    data: { categoria: nuevaCategoria },
+  });
+}
+
 function parsearVencimiento(expiry: string | undefined, tipo: string): Date | null {
   if (!expiry) return null;
   if (tipo === 'cheque') {
@@ -67,6 +84,9 @@ export class PaymentsService {
         },
       });
     }
+
+    // Actualizar categoría dinámicamente según cantidad de métodos
+    await actualizarCategoriaPorMetodosDePago(clienteId);
 
     return method;
   }
@@ -139,6 +159,9 @@ export class PaymentsService {
     await prisma.extra_metodosPago.delete({
       where: { identificador: parseInt(paymentId) },
     });
+
+    // Bajar la categoría si corresponde al eliminar un método
+    await actualizarCategoriaPorMetodosDePago(payment.cliente);
 
     return { message: 'Eliminado correctamente' };
   }
