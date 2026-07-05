@@ -4,37 +4,22 @@ import { useRouter } from 'expo-router';
 import { Mail } from 'lucide-react-native';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/authComponents';
-import { apiPost } from '@/app/lib/api';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!email) {
       Alert.alert('Error', 'Por favor, ingrese su correo electrónico');
       return;
     }
     
-    setLoading(true);
-    try {
-      const response = await apiPost('/autenticacion/olvide-contrasena', { email });
-      Alert.alert(
-        'Correo Enviado',
-        response.message || 'Si el correo electrónico existe en nuestra base de datos, recibirás un enlace para restablecer tu contraseña.',
-        [{ text: 'OK', onPress: () => router.replace('/(autenticacion)/iniciar-sesion') }]
-      );
-    } catch (error: any) {
-      // Para no revelar qué correos existen, usualmente mostramos éxito igual, 
-      // pero si el backend devuelve un mensaje, lo mostramos:
-      Alert.alert(
-        'Recuperación de Contraseña',
-        error.message || 'Ocurrió un error al intentar enviar el correo.'
-      );
-    } finally {
-      setLoading(false);
-    }
+    Alert.alert(
+      'Correo Enviado',
+      'Si el correo electrónico existe en nuestra base de datos, recibirás un enlace para restablecer tu contraseña.',
+      [{ text: 'OK', onPress: () => router.replace('/(autenticacion)/iniciar-sesion') }]
+    );
   };
 
   return (
@@ -61,8 +46,8 @@ export default function ForgotPassword() {
               keyboardType="email-address" 
             />
 
-            <Button onPress={handleSubmit} className="w-full bg-[#6A4F99] rounded-lg h-12 mb-4" disabled={loading}>
-              {loading ? 'Enviando...' : 'Enviar Instrucciones'}
+            <Button onPress={handleSubmit} className="w-full bg-[#6A4F99] rounded-lg h-12 mb-4">
+              Enviar Instrucciones
             </Button>
 
             <View className="flex-row justify-center">
