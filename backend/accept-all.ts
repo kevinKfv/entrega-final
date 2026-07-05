@@ -20,11 +20,13 @@ async function main() {
 
   // 2. Aceptar todas las solicitudes de venta
   // Le asignamos un precio base y comisión aleatorios como si un tasador lo hubiera hecho.
-  const ventas = await prisma.extra_solicitudesVenta.findMany({ where: { estado: 'pendiente' } });
+  const ventas = await prisma.extra_solicitudesVenta.findMany({ 
+    where: { estado: { in: ['pendiente', 'aceptado'] } } 
+  });
   for (const v of ventas) {
     await prisma.extra_solicitudesVenta.update({
       where: { identificador: v.identificador },
-      data: { estado: 'aceptado', precioBase: 50000, comision: 5000 }
+      data: { estado: 'aprobado', precioBase: 50000, comision: 5000 }
     });
     console.log(`✅ Solicitud de venta ID ${v.identificador} aceptada (Precio Base fijado en $50.000).`);
   }

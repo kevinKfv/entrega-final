@@ -11,12 +11,12 @@ async function main() {
 
   // 2. Obtener el producto que estaba pendiente (el que aceptamos antes)
   const solicitud = await prisma.extra_solicitudesVenta.findFirst({
-    where: { cliente: userId, estado: 'aceptado' },
+    where: { cliente: userId, estado: { in: ['aceptado', 'aprobado'] } },
     include: { productos: true }
   });
 
   if (!solicitud) {
-    console.log('⚠️ No se encontró una solicitud en estado "aceptado". Sube un artículo desde la app, corre accept-all y vuelve a intentarlo.');
+    console.log('⚠️ No se encontró una solicitud en estado "aprobado". Sube un artículo desde la app, corre accept-all y vuelve a intentarlo.');
     return;
   }
 
